@@ -1,0 +1,7 @@
+config.json
+curl.txt
+data/
+__pycache__/
+node_modules/
+
+_vendor/

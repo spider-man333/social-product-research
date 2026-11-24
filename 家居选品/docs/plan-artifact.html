@@ -1,0 +1,1041 @@
+<title>全链路选品分析方案</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  /* 版式概念：技术方案文档——衬线标题压住结构，正文走系统中文无衬线，数字统一等宽 */
+  :root {
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --surface-2: #fbfaf8;
+    --ink: #17191b;
+    --ink-2: #4a4f55;
+    --muted: #787d84;
+    --line: #e3e1db;
+    --line-strong: #cecbc3;
+    --accent: #1c5c56;
+    --accent-soft: #e7efed;
+    --good: #2c7a4e;
+    --warn: #94600a;
+    --bad: #a8341f;
+    --good-bg: #e8f3ec;
+    --warn-bg: #f9f0dc;
+    --bad-bg: #fae9e5;
+    --serif: "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #131413;
+      --surface: #1b1d1c;
+      --surface-2: #212322;
+      --ink: #eceae5;
+      --ink-2: #b8bcb8;
+      --muted: #8a8f8a;
+      --line: #2c2f2d;
+      --line-strong: #3b3f3c;
+      --accent: #6bbdb1;
+      --accent-soft: #1c2f2d;
+      --good: #6fc08d;
+      --warn: #d5a64a;
+      --bad: #dd8570;
+      --good-bg: #18291f;
+      --warn-bg: #2a2417;
+      --bad-bg: #2c1d19;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #131413;
+    --surface: #1b1d1c;
+    --surface-2: #212322;
+    --ink: #eceae5;
+    --ink-2: #b8bcb8;
+    --muted: #8a8f8a;
+    --line: #2c2f2d;
+    --line-strong: #3b3f3c;
+    --accent: #6bbdb1;
+    --accent-soft: #1c2f2d;
+    --good: #6fc08d;
+    --warn: #d5a64a;
+    --bad: #dd8570;
+    --good-bg: #18291f;
+    --warn-bg: #2a2417;
+    --bad-bg: #2c1d19;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.75;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 72px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  /* ---------- 页头 ---------- */
+  .masthead {
+    padding-block: 44px 26px;
+    border-bottom: 2px solid var(--ink);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: clamp(27px, 5vw, 38px);
+    line-height: 1.3;
+    margin: 0;
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+  .standfirst {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 14.5px;
+    max-width: 62ch;
+  }
+  .metaline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    font-size: 12.5px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+  .metaline b { color: var(--ink-2); font-weight: 600; }
+
+  /* ---------- 通用区块 ---------- */
+  section { padding-top: 40px; }
+
+  h2 {
+    font-family: var(--serif);
+    font-size: clamp(19px, 3.4vw, 23px);
+    font-weight: 700;
+    line-height: 1.4;
+    margin: 0 0 6px;
+    text-wrap: balance;
+  }
+  .sec-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    display: block;
+    margin-bottom: 8px;
+  }
+  .lede {
+    margin: 0 0 20px;
+    color: var(--ink-2);
+    font-size: 14.5px;
+    max-width: 66ch;
+  }
+  p { margin: 0 0 14px; max-width: 68ch; }
+  p:last-child { margin-bottom: 0; }
+
+  strong { font-weight: 650; }
+  code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 0.1em 0.34em;
+    color: var(--ink);
+  }
+
+  /* ---------- 提示块 ---------- */
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    padding: 18px 20px;
+    border-radius: 0 5px 5px 0;
+    margin: 22px 0;
+  }
+  .callout.critical { border-left-color: var(--bad); background: var(--bad-bg); }
+  .callout.warn { border-left-color: var(--warn); background: var(--warn-bg); }
+  .callout-title {
+    font-weight: 700;
+    font-size: 14px;
+    margin: 0 0 8px;
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+  .callout.critical .callout-title { color: var(--bad); }
+  .callout.warn .callout-title { color: var(--warn); }
+  .callout p { font-size: 14px; margin-bottom: 10px; }
+  .callout p:last-child { margin-bottom: 0; }
+
+  /* ---------- 摘要 ---------- */
+  .summary {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    padding: 22px 24px;
+    margin: 26px 0 0;
+    display: grid;
+    gap: 14px;
+  }
+  .summary h2 {
+    font-size: 16px;
+    margin: 0;
+    font-family: var(--sans);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  .summary ul { margin: 0; padding-left: 18px; display: grid; gap: 9px; }
+  .summary li { font-size: 14px; color: var(--ink-2); }
+  .summary li b { color: var(--ink); }
+
+  /* ---------- 表格 ---------- */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    margin: 18px 0;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 13.5px;
+    min-width: 540px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--muted);
+    background: var(--surface-2);
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+  }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num {
+    text-align: right;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  td.tight { white-space: nowrap; }
+
+  /* ---------- 徽标 ---------- */
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 650;
+    padding: 1px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    line-height: 1.7;
+  }
+  .pill.hi    { background: var(--good-bg); color: var(--good); }
+  .pill.mid   { background: var(--warn-bg); color: var(--warn); }
+  .pill.lo    { background: var(--bad-bg);  color: var(--bad); }
+  .pill.flat  { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+
+  /* ---------- 模块 ---------- */
+  .module {
+    border-top: 1px solid var(--line);
+    padding-top: 30px;
+    margin-top: 30px;
+  }
+  .module:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+  .module-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px 14px;
+    margin-bottom: 6px;
+  }
+  .module-tag {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 3px;
+    padding: 2px 8px;
+    letter-spacing: 0.06em;
+  }
+  .module h3 {
+    font-family: var(--serif);
+    font-size: 17.5px;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1.45;
+  }
+  .module-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 14px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .module-body p { font-size: 14px; }
+  .module h4 {
+    font-size: 13.5px;
+    font-weight: 700;
+    margin: 20px 0 8px;
+    color: var(--ink);
+  }
+
+  ul.plain { margin: 0 0 14px; padding-left: 18px; display: grid; gap: 7px; }
+  ul.plain li { font-size: 14px; color: var(--ink-2); }
+  ul.plain li b { color: var(--ink); }
+
+  /* ---------- 代码 ---------- */
+  pre {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    margin: 14px 0;
+    font-size: 12.5px;
+    line-height: 1.65;
+  }
+  pre code {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: inherit;
+    color: var(--ink-2);
+  }
+
+  /* ---------- 决策链 ---------- */
+  .chain {
+    display: grid;
+    gap: 0;
+    margin: 22px 0;
+    max-width: 560px;
+  }
+  .chain-step {
+    position: relative;
+    padding: 13px 18px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 5px;
+    font-size: 14px;
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .chain-step .n {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    flex: none;
+  }
+  .chain-step .note {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+    white-space: nowrap;
+  }
+  .chain-arrow {
+    height: 20px;
+    width: 1px;
+    background: var(--line-strong);
+    margin-left: 26px;
+  }
+  .chain-branch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 0;
+  }
+  .chain-branch .chain-step { font-size: 13px; }
+
+  /* ---------- 工期表 ---------- */
+  .phase {
+    font-family: var(--mono);
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  @media (max-width: 520px) {
+    body { font-size: 14.5px; }
+    .masthead { padding-block: 32px 22px; }
+    section { padding-top: 32px; }
+    .chain-branch { grid-template-columns: 1fr; }
+    .summary { padding: 18px; }
+  }
+
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="eyebrow">实施方案 · Product Selection System</div>
+    <h1>全链路选品分析方案</h1>
+    <p class="standfirst">从 SKU 级数据到物流成本、消费人群、竞品定价、侵权初筛、平台选择与营销打法。九个模块，逐条标注数据性质与可信度。</p>
+    <div class="metaline">
+      <span><b>版本</b> 2026-10-31</span>
+      <span><b>工期</b> 10–11 个工作日</span>
+      <span><b>状态</b> 方案设计，未实施</span>
+    </div>
+  </header>
+
+  <div class="summary">
+    <h2>先说结论</h2>
+    <ul>
+      <li><b>最有价值的是模块 2（物流利润）和模块 3（消费人群）</b>——输入确定、输出可验证，直接决定能不能做。</li>
+      <li><b>消费人群不用猜</b>。美国 EIA RECS 和 Census ACS 都有公开 API，「多少家庭有空调」有确切答案。</li>
+      <li><b>广告自动化不做</b>。没有数据支撑的任何「自动广告策略」都是编的，只会给假结论。</li>
+      <li><b>动手前必须先修一个字段</b>：当前销量取的是父体家族合计，不是单 SKU 销量，不修则 SKU 级分析全部失真。</li>
+    </ul>
+  </div>
+
+  <section>
+    <span class="sec-num">前置问题</span>
+    <h2>销量字段口径有误，必须先修</h2>
+    <p class="lede">当前系统 <code>monthly_sales</code> 取的是卖家精灵的 <code>totalUnits</code>，而该字段是整个父体家族（所有变体合计）的月销量，不是单个 SKU 的销量。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>字段</th><th>示例值（B0CQMW86M5）</th><th>真实含义</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>amzUnit</code></td><td class="num">1,000</td><td>单个子体 ASIN 的月销量</td></tr>
+          <tr><td><code>totalUnits</code></td><td class="num">2,218</td><td>父体家族合计月销量 ← 当前误用</td></tr>
+          <tr><td><code>totalAmount</code></td><td class="num">50,770</td><td>父体家族月销售额</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>验证：2,218 × 22.44 ≈ 49,771 ≈ 50,770，说明 <code>totalUnits</code> 确实是家族口径。</p>
+
+    <div class="callout critical">
+      <div class="callout-title">影响</div>
+      <p>同一家族下每个子体 SKU 显示相同销量，横向加总会重复计数。CSV 里那条「B07QKSV72H 月销 5,583、变体数 5」，实际含义是「该家族 5 个变体合计 5,583」，不是「该 SKU 月销 5,583」。<strong>SKU 级分析做不了。</strong></p>
+    </div>
+
+    <h4>修复方案</h4>
+    <pre><code>monthly_sales  →  改取 amzUnit       （单 SKU 月销）
+family_sales   →  新增，取 totalUnits （家族合计月销）
+sku_share      →  新增，= amzUnit / totalUnits（该 SKU 占家族份额）</code></pre>
+    <p>前置验证：需先抽样确认 <code>amzUnit</code> 覆盖率。若缺失率过高，需设计兜底逻辑（例如用 <code>totalUnits / variations</code> 估算）。工作量约 2 小时。</p>
+  </section>
+
+  <section>
+    <span class="sec-num">数据基础</span>
+    <h2>哪些能程序化，哪些只能给方法论</h2>
+    <p class="lede">这张表决定了每个模块在决策中的权重。程序化程度低的模块，不要当作结论使用。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>分析项</th><th>数据源</th><th>程序化</th><th>可信度</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>SKU 级销量</td><td>卖家精灵 <code>amzUnit</code></td><td class="tight">全自动</td><td><span class="pill hi">高</span></td></tr>
+          <tr><td>包装尺寸／重量</td><td><code>pkgDimensions</code> <code>pkgWeight</code></td><td class="tight">全自动</td><td><span class="pill hi">高</span></td></tr>
+          <tr><td>价格／评论／星级／BSR</td><td>卖家精灵</td><td class="tight">全自动</td><td><span class="pill hi">高</span></td></tr>
+          <tr><td>变体结构</td><td><code>parent</code> <code>variations</code> <code>sku</code></td><td class="tight">全自动</td><td><span class="pill hi">高</span></td></tr>
+          <tr><td>FBA 费用／毛利</td><td><code>fba</code> <code>profit</code></td><td class="tight">全自动</td><td><span class="pill hi">高</span></td></tr>
+          <tr><td>评论聚合洞察</td><td>亚马逊 <code>Customers say</code> + 维度计数</td><td class="tight">全自动</td><td><span class="pill hi">高</span></td></tr>
+          <tr><td>全量星级分布</td><td>亚马逊 <code>#histogramTable</code></td><td class="tight">全自动</td><td><span class="pill hi">高</span></td></tr>
+          <tr><td>消费人群（宏观）</td><td>EIA RECS + Census ACS</td><td class="tight">全自动</td><td><span class="pill hi">高</span></td></tr>
+          <tr><td>物流成本</td><td>自有费率表／试算接口</td><td class="tight">全自动</td><td><span class="pill hi">高</span></td></tr>
+          <tr><td>平台费率</td><td>各平台公开费率</td><td class="tight">全自动</td><td><span class="pill hi">高</span></td></tr>
+          <tr><td>侵权风险</td><td>USPTO／Google Patents</td><td class="tight">半自动</td><td><span class="pill mid">中高</span></td></tr>
+          <tr><td>评论原文</td><td>亚马逊（限 8 条）／卖家精灵</td><td class="tight">半自动</td><td><span class="pill mid">中</span></td></tr>
+          <tr><td>采购数量</td><td>EOQ + 测款模型</td><td class="tight">全自动</td><td><span class="pill mid">中高</span></td></tr>
+          <tr><td>消费场景</td><td>评论语义抽取</td><td class="tight">LLM 推断</td><td><span class="pill mid">中</span></td></tr>
+          <tr><td>供应商报价</td><td>1688</td><td class="tight">不可靠</td><td><span class="pill lo">低</span></td></tr>
+          <tr><td>广告策略</td><td>—</td><td class="tight">无法获取</td><td><span class="pill lo">方法论</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <span class="sec-num">模块 01</span>
+    <h2>SKU 级数据底座</h2>
+    <p class="lede">数据粒度从「市场 → 商品」升级到「市场 → 父体家族 → 子体 SKU → 包装参数」。这是后面所有模块的地基。</p>
+
+    <div class="module" style="border:0;margin:0;padding:0">
+      <div class="module-meta">
+        <span class="pill hi">全自动</span>
+        <span>工期 2–3 小时</span>
+      </div>
+
+      <h4>字段映射</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>目标字段</th><th>来源字段</th><th>处理</th></tr></thead>
+          <tbody>
+            <tr><td><code>sku_sales</code></td><td><code>amzUnit</code></td><td>直接取</td></tr>
+            <tr><td><code>family_sales</code></td><td><code>totalUnits</code></td><td>直接取</td></tr>
+            <tr><td><code>pkg_l / w / h</code></td><td><code>pkgDimensions</code></td><td>解析 "14.2 x 8.4 x 1.7 inches"</td></tr>
+            <tr><td><code>pkg_weight_kg</code></td><td><code>pkgWeight</code></td><td>解析 "2.18 pounds" → 转 kg</td></tr>
+            <tr><td><code>size_tier</code></td><td><code>dimensionType</code></td><td>直接取（S／M／L／XL／OV）</td></tr>
+            <tr><td><code>family_id</code></td><td><code>parent</code></td><td>直接取</td></tr>
+            <tr><td><code>variant_name</code></td><td><code>sku</code></td><td>如 "Color: Black"</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>数据结构</h4>
+      <pre><code>CREATE TABLE skus (
+  asin          TEXT PRIMARY KEY,
+  family_id     TEXT,           -- 父体 ASIN
+  market_id     TEXT,
+  variant_name  TEXT,           -- Color: Black / Size: XL
+  sku_sales     REAL,           -- 单 SKU 月销  ← amzUnit
+  family_sales  REAL,           -- 家族月销    ← totalUnits
+  sku_share     REAL,           -- 该 SKU 占家族份额
+  price         REAL,
+  pkg_l         REAL, pkg_w REAL, pkg_h REAL,
+  pkg_weight_kg REAL,
+  size_tier     TEXT,           -- 亚马逊尺寸分段
+  fba_fee       REAL,
+  profit_pct    REAL,
+  seller_nation TEXT,
+  available_days REAL,
+  rating        REAL,
+  reviews       REAL
+);</code></pre>
+
+      <div class="callout warn">
+        <div class="callout-title">风险</div>
+        <p><code>pkgDimensions</code> 覆盖率未知，需先抽样统计。覆盖率 ≥80% 可全覆盖；30–80% 只对有数据的 SKU 出物流方案；低于 30% 则需额外访问详情页补抓，成本高且有限流风险。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="sec-num">模块 02</span>
+    <h2>物流与利润模型</h2>
+    <p class="lede">纯计算，不依赖抓取，是本方案里价值最高、风险最低的一块。四条路线对比 + 利润瀑布 + 保本价反算。</p>
+
+    <div class="module-meta">
+      <span class="pill hi">全自动</span>
+      <span class="pill hi">纯计算</span>
+      <span>工期 2 天</span>
+    </div>
+
+    <h4>四条物流路线</h4>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>维度</th><th>国内商业快递</th><th>国内普通</th><th>香港商业快递</th><th>海外仓</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>时效</td><td>3–5 天</td><td>20–30 天</td><td>3–7 天</td><td>1–3 天（本地派送）</td></tr>
+          <tr><td>成本水平</td><td>高</td><td>低</td><td><strong>最低</strong></td><td>头程低 + 仓储费</td></tr>
+          <tr><td>备货提前期</td><td>0</td><td>0</td><td>0</td><td><strong>30–45 天</strong></td></tr>
+          <tr><td>资金占用</td><td>无</td><td>无</td><td>无</td><td>高（需压货）</td></tr>
+          <tr><td>退货处理</td><td>退回国内，费用高</td><td>退回国内，费用高</td><td>退回香港</td><td>本地处理，成本低</td></tr>
+          <tr><td>弃置成本</td><td>无</td><td>无</td><td>无</td><td><strong>有，按件或按体积</strong></td></tr>
+          <tr><td>侵权风险</td><td>低</td><td>低</td><td>低</td><td><strong>高（货物在美境内可被查扣）</strong></td></tr>
+          <tr><td>适用阶段</td><td>测款、小批量</td><td>慢周转、低价品</td><td><strong>测款首选</strong></td><td>爆款、稳定期</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <div class="callout-title">关键判断：测款阶段不走海外仓</div>
+      <p>香港商业快递成本最低（已由你验证），这改变了打法。海外仓的核心问题是「弃置清理费」——测款失败时这批货变成负资产。而直邮模式下卖不动就不发货，沉没成本接近零。</p>
+    </div>
+
+    <h4>计算模型</h4>
+    <pre><code># 1. 计费重
+体积重(kg) = L(cm) × W(cm) × H(cm) / 6000
+计费重     = max(实重kg, 体积重)
+
+# 2. 亚马逊尺寸分段（决定 FBA 费）
+小标准件  ≤ 15×12×0.75 in, ≤ 12 oz
+大标准件  ≤ 18×14×8 in,    ≤ 20 lb
+小号大件  ≤ 18×14×8 in,    ≤ 70 lb
+中大件    ≤ 59×33×33 in,   ≤ 150 lb
+
+# 3. 利润瀑布
+毛利 = 售价
+     - 采购价
+     - 头程 / 直邮费
+     - 平台佣金（亚马逊 15%）
+     - FBA 费 或 本地配送费
+     - 退货损耗（退货率 × 单件成本）
+     - 弃置摊销（仅海外仓：滞销率 × 清理费）
+
+# 4. 保本价反算
+保本价 = 总成本 / (1 - 目标净利率)</code></pre>
+
+    <h4>批量场景</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>批量</th><th>目的</th><th>推荐方式</th><th>逻辑</th></tr></thead>
+        <tbody>
+          <tr><td class="num">5 件</td><td>测款验证</td><td>香港商业快递</td><td>总成本最低；失败损失约 ¥500–1000</td></tr>
+          <tr><td class="num">50 件</td><td>小批试销</td><td>香港商业快递／空运</td><td>摊薄单件成本，仍不压大货</td></tr>
+          <tr><td class="num">200+ 件</td><td>确认主推</td><td>海运 + 海外仓</td><td>头程降至 1/5，但需 45 天备货</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>费率配置（必须外置，不得硬编码）</h4>
+    <pre><code>// data/rates.json
+{
+  "express_cn": { "first_500g": 0, "add_per_kg": 0 },
+  "packet_cn":  { "per_kg": 0 },
+  "express_hk": { "first_500g": 0, "add_per_kg": 0 },
+  "sea_freight": { "per_cbm": 0 },
+  "warehouse": {
+    "storage_per_cbm_month": 0,
+    "handling_per_unit": 0,
+    "disposal_per_unit": 0
+  },
+  "amazon_commission": 0.15,
+  "target_margin": 0.30
+}</code></pre>
+  </section>
+
+  <section>
+    <span class="sec-num">模块 03</span>
+    <h2>消费人群与场景</h2>
+    <p class="lede">这是全方案中唯一能用权威统计回答「多少人真的需要」的模块。用官方数据，不靠评论猜。</p>
+
+    <div class="module-meta">
+      <span class="pill hi">官方统计</span>
+      <span class="pill mid">场景为推断</span>
+      <span>工期 2 天</span>
+    </div>
+
+    <h4>数据源</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>指标</th><th>来源</th><th>获取方式</th></tr></thead>
+        <tbody>
+          <tr><td>家庭空调普及率（按地区／收入／房型）</td><td>EIA RECS 2020</td><td>公开数据集，可下载 CSV</td></tr>
+          <tr><td>家庭数量、收入分布、房型</td><td>Census ACS 5 年</td><td><code>api.census.gov</code> 官方 API</td></tr>
+          <tr><td>住房自有率、独栋占比</td><td>Census ACS</td><td>同上</td></tr>
+          <tr><td>气候区划分</td><td>NOAA</td><td>静态对照表</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>关键基准数据</h4>
+    <p>美国约 <strong>88% 家庭拥有空调设备</strong>，其中中央空调约 65%，窗机约 25%。区域差异显著：</p>
+    <ul class="plain">
+      <li><b>南部</b>：中央空调为主，室外机需要防尘防雪罩</li>
+      <li><b>东北部</b>：窗机为主，需要的是窗机防尘套——<b>这是另一个产品，不可混淆</b></li>
+    </ul>
+    <p>这直接决定三件事：主攻地区、主推尺寸段、产品形态选择。</p>
+
+    <h4>程序化产出</h4>
+    <pre><code>输入：品类关键词
+输出：
+  ├─ 目标人群规模：有空调 + 独栋房 + 目标收入段的家庭数（按州聚合）
+  ├─ 市场容量估算：目标家庭数 × 品类渗透率 × 客单价
+  ├─ 季节性：空调使用月份 → 防尘套购买窗口
+  └─ 尺寸匹配度：结合自有 SKU 尺寸段，看覆盖多少目标人群</code></pre>
+
+    <h4>消费场景（只能推断）</h4>
+    <p>亚马逊不提供场景数据。从评论原文的自我描述（"I bought this for my RV"、"winter storage"、"before hurricane season"）、竞品 listing 文案、关联品类三处抽取，交给 LLM 归纳。</p>
+    <div class="callout warn">
+      <div class="callout-title">必须在界面标注「推断」</div>
+      <p>不能与官方统计数据混为一谈。这是本模块唯一的软肋。</p>
+    </div>
+  </section>
+
+  <section>
+    <span class="sec-num">模块 04</span>
+    <h2>竞品分析与定价</h2>
+    <p class="lede">当前竞品群落按父体合并，定价决策需要看到每个 SKU 在价格带中的位置。</p>
+
+    <div class="module-meta">
+      <span class="pill hi">计算</span>
+      <span>工期 1.5 天</span>
+    </div>
+
+    <h4>SKU 级竞品矩阵</h4>
+    <pre><code>竞品群落（家族级）
+  └─ 展开每个家族的 SKU 矩阵
+       行 = 家族（品牌）
+       列 = 规格（尺寸 / 颜色 / 容量）
+       值 = 该 SKU 售价 + 月销量</code></pre>
+
+    <h4>价格-规格热力图的判读</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>观察</th><th>结论</th></tr></thead>
+        <tbody>
+          <tr><td>某规格 SKU 少但销量高</td><td>空白机会</td></tr>
+          <tr><td>某价格段 SKU 密集但销量都低</td><td>红海，不建议进入</td></tr>
+          <tr><td>头部家族单 SKU 贡献 80% 销量</td><td>该规格是必争之地</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>跟卖 vs 差异化的判定</h4>
+    <pre><code>计算三个指标：
+  1. 头部集中度 = TOP3 家族销量 / 群落总销量
+  2. 新品存活率 = 近半年上架且有销量的竞品数
+  3. 痛点密度   = 差评第一大痛点提及率
+
+判定规则：
+  集中度 > 60% 且 痛点密度 < 15%  →  跟卖（市场成熟，别创新）
+  集中度 > 60% 且 痛点密度 > 25%  →  差异化（头部有硬伤，有机会）
+  集中度 < 40%                    →  跟卖（格局未定，先占位）
+  新品存活率 = 0                  →  放弃（新人进不来）</code></pre>
+  </section>
+
+  <section>
+    <span class="sec-num">模块 05</span>
+    <h2>侵权风险初筛</h2>
+    <p class="lede">能自动查的只是初筛，图形比对必须人工。</p>
+
+    <div class="module-meta">
+      <span class="pill mid">半自动</span>
+      <span>工期 1 天</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>检查项</th><th>数据源</th><th>能查到什么</th></tr></thead>
+        <tbody>
+          <tr><td>商标</td><td>USPTO TSDR API</td><td>品牌名、logo 注册状态</td></tr>
+          <tr><td>外观设计专利</td><td>Google Patents API</td><td>产品形态是否有设计专利</td></tr>
+          <tr><td>实用新型专利</td><td>Google Patents</td><td>结构专利</td></tr>
+          <tr><td>亚马逊品牌备案</td><td>品牌库查询</td><td>是否已被品牌方控价</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>产出：风险清单，高风险项标红 + 专利原文链接 + 人工复核建议。</p>
+  </section>
+
+  <section>
+    <span class="sec-num">模块 06</span>
+    <h2>平台选择</h2>
+    <p class="lede">费率可查可算，但要先算清楚独立站到底能不能活。</p>
+
+    <div class="module-meta">
+      <span class="pill hi">计算</span>
+      <span>工期 1 天</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>平台</th><th>佣金</th><th>月费</th><th>广告成本</th><th>用户特征</th><th>适合品类</th></tr></thead>
+        <tbody>
+          <tr><td>亚马逊</td><td class="num">15%</td><td class="num">$39.99</td><td>高（CPC $0.8–2）</td><td>搜索意图强</td><td>成熟品类</td></tr>
+          <tr><td>TikTok Shop</td><td class="num">6–8%</td><td class="num">0</td><td>内容驱动</td><td>冲动消费</td><td>视觉冲击强</td></tr>
+          <tr><td>eBay</td><td class="num">13%</td><td class="num">0</td><td>低</td><td>价格敏感</td><td>清库存</td></tr>
+          <tr><td>独立站</td><td class="num">0</td><td>建站费</td><td><strong>最高（$20–50／单）</strong></td><td>品牌沉淀</td><td>已验证的爆款</td></tr>
+          <tr><td>Walmart</td><td class="num">15%</td><td class="num">0</td><td>中</td><td>家庭主妇</td><td>家居品类</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>独立站 vs 平台的量化转折点</h4>
+    <pre><code>平台单均获客成本   = 广告费 / 转化数
+独立站单均获客成本 = 广告费 / 转化数 + 建站摊销 + 支付手续费
+
+做独立站的条件：
+  客单价 × 毛利率 × 复购次数 > 独立站单均获客成本</code></pre>
+
+    <div class="callout">
+      <div class="callout-title">低复购低客单品类基本判死刑</div>
+      <p>$20–30 的防尘套这类品，独立站获客成本可能直接超过毛利，几乎必然亏损。这个判断可以程序化：给定客单价、毛利率、预估 CPC、转化率，直接算出哪个平台能活。</p>
+    </div>
+  </section>
+
+  <section>
+    <span class="sec-num">模块 07</span>
+    <h2>采购数量模型</h2>
+    <p class="lede">分阶段推进，每一阶段有明确的通过标准。</p>
+
+    <div class="module-meta">
+      <span class="pill mid">计算</span>
+      <span>工期 0.5 天</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>阶段</th><th>数量</th><th>目的</th><th>物流</th><th>通过标准</th></tr></thead>
+        <tbody>
+          <tr><td>测款</td><td class="num">5 件</td><td>验证产品可售性</td><td>香港商业快递</td><td>有自然出单 → 进入下一阶段</td></tr>
+          <tr><td>试销</td><td class="num">50 件</td><td>验证转化率与广告成本</td><td>香港（或空运）</td><td>ACOS &lt; 毛利率 → 可放大</td></tr>
+          <tr><td>主推</td><td class="num">200+ 件</td><td>摊薄头程成本</td><td>海运 + 海外仓</td><td>稳定出单 → 持续补货</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <pre><code>安全库存 = 日均销量 × (备货提前期 + 安全天数)
+补货点   = 安全库存 + 在途库存
+补货量   = 目标库存天数 × 日均销量 - 当前库存</code></pre>
+  </section>
+
+  <section>
+    <span class="sec-num">模块 08</span>
+    <h2>卖点、差评优化与 listing</h2>
+    <p class="lede">这是已有数据里最有价值的一块。亚马逊的维度计数已经告诉你用户最在意什么。</p>
+
+    <div class="module-meta">
+      <span class="pill hi">实测数据</span>
+      <span>工期 1 天</span>
+    </div>
+
+    <h4>卖点地图（来自好评维度计数）</h4>
+    <p>以某空调罩（6,223 条评分）为例：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>维度</th><th class="num">提及数</th><th>策略</th></tr></thead>
+        <tbody>
+          <tr><td>Quality</td><td class="num">424</td><td>必继承——不做到就是硬伤</td></tr>
+          <tr><td>Fit</td><td class="num">346</td><td>必继承——尺寸准确是核心</td></tr>
+          <tr><td>Value for money</td><td class="num">128</td><td>可强化——有性价比定位空间</td></tr>
+          <tr><td>Easy to install</td><td class="num">124</td><td>可强化——差异化点</td></tr>
+          <tr><td>Durability</td><td class="num">116</td><td>必继承</td></tr>
+          <tr><td>Appearance</td><td class="num">82</td><td>影响较小</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>痛点地图</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>类型</th><th>判断依据</th><th>策略</th></tr></thead>
+        <tbody>
+          <tr><td>品类级痛点</td><td>全品牌都中招</td><td>值得打，但难度大（需材料或结构创新）</td></tr>
+          <tr><td>单家痛点</td><td>只有某品牌有</td><td>容易打，是直接机会</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>Listing 结构建议</h4>
+    <pre><code>标题：[品牌] + 核心功能词 + 关键规格 + 差异化点 + 适用场景
+      ← 核心词来自关键词工具反查，不是猜测
+
+五点：
+  1. 对应最大卖点
+  2. 对应第二大卖点
+  3. 差异化点（针对最大差评）
+  4. 使用场景（从评论抽出的场景词）
+  5. 售后保障（降低购买犹豫）
+
+主图：竞品共性 + 自有独有卖点（对照 7 张图标准配置）
+A+  ：痛点对比图（左：常见问题，右：本产品方案）</code></pre>
+  </section>
+
+  <section>
+    <span class="sec-num">模块 09</span>
+    <h2>营销与广告</h2>
+    <p class="lede">本模块无数据支撑，仅为行业通用框架，不是针对具体产品的分析结论。</p>
+
+    <div class="callout warn">
+      <div class="callout-title">任何声称能「自动生成广告策略」的系统都在编数据</div>
+      <p>广告效果取决于创意质量、竞价环境、竞品动作，本质是动态博弈，无法由静态分析系统给出答案。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>阶段</th><th>时间</th><th>策略</th></tr></thead>
+        <tbody>
+          <tr><td>起步期</td><td class="num">0–30 天</td><td>自动广告 + 精准词组打核心词，目标是跑出有效词</td></tr>
+          <tr><td>成长期</td><td class="num">30–90 天</td><td>否定无效词，加投高转化词，控制 ACOS</td></tr>
+          <tr><td>成熟期</td><td class="num">90 天+</td><td>品牌词防御 + 竞品词拦截</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>系统能做与不能做</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>能做</th><th>不能做</th></tr></thead>
+        <tbody>
+          <tr><td>算出该品类的合理 CPC 区间</td><td>给出具体出价</td></tr>
+          <tr><td>算出保本所需转化率</td><td>预测广告效果</td></tr>
+          <tr><td>输出关键词候选清单</td><td>生成广告创意</td></tr>
+          <tr><td>给出阶段性策略框架</td><td>自动投放优化</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <span class="sec-num">实施</span>
+    <h2>顺序与工期</h2>
+    <p class="lede">按依赖关系与价值密度排序。前四步做完就能形成可用的决策闭环。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>阶段</th><th>内容</th><th>依赖</th><th class="num">工期</th><th>价值</th></tr></thead>
+        <tbody>
+          <tr><td class="phase">0</td><td>修正 <code>monthly_sales</code> → <code>amzUnit</code>，新增 <code>family_sales</code></td><td>—</td><td class="num">2 小时</td><td>地基，不做后续全废</td></tr>
+          <tr><td class="phase">1</td><td>包装尺寸／重量入库 + 覆盖率验证</td><td>0</td><td class="num">0.5 天</td><td>物流前置条件</td></tr>
+          <tr><td class="phase">2</td><td><strong>物流四路线对比 + 利润瀑布 + 保本价</strong></td><td>1</td><td class="num">2 天</td><td><strong>最高，纯计算零风险</strong></td></tr>
+          <tr><td class="phase">3</td><td><strong>消费人群（EIA + Census 接入）</strong></td><td>—</td><td class="num">2 天</td><td><strong>第二高，硬数据</strong></td></tr>
+          <tr><td class="phase">4</td><td>SKU 级竞品热力图 + 跟卖／差异化判定</td><td>0</td><td class="num">1.5 天</td><td>回答核心问题</td></tr>
+          <tr><td class="phase">5</td><td>侵权初筛（USPTO／Patents）</td><td>—</td><td class="num">1 天</td><td>风险规避</td></tr>
+          <tr><td class="phase">6</td><td>平台对比 + 采购量模型</td><td>2</td><td class="num">1 天</td><td>决策辅助</td></tr>
+          <tr><td class="phase">7</td><td>卖点／痛点报告 + listing 清单</td><td>4</td><td class="num">1 天</td><td>可执行清单</td></tr>
+          <tr><td class="phase">8</td><td>1688 询价单（半自动）</td><td>7</td><td class="num">1 天</td><td>需人工配合</td></tr>
+          <tr><td class="phase">—</td><td>广告自动化</td><td>—</td><td class="num">—</td><td><span class="pill lo">不做</span> 会产生假数据</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <span class="sec-num">演练</span>
+    <h2>用空调防尘套走一遍</h2>
+    <p class="lede">拿已经在看的品类，把五个关键决策串成一条链。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>步骤</th><th>输入</th><th>结论</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="tight">① 人群</td>
+            <td>EIA：88% 家庭有空调，南部中央空调 70%+</td>
+            <td>主攻南部独栋房。北方窗机用户是另一个产品</td>
+          </tr>
+          <tr>
+            <td class="tight">② 物流</td>
+            <td>体积大但轻，计费重由体积重主导</td>
+            <td>测款 5 件走香港约 ¥600；主推 200 件走海运，单件头程降至 ¥8</td>
+          </tr>
+          <tr>
+            <td class="tight">③ 打法</td>
+            <td>KylinLucky 6,223 条评分、差评 6%；头部占销量 60%+</td>
+            <td>集中度高 + 痛点密度低 → <strong>跟卖</strong></td>
+          </tr>
+          <tr>
+            <td class="tight">④ 平台</td>
+            <td>客单价 $25、毛利 57%、CPC $1.2、转化率 8%</td>
+            <td>单均广告 $15 &gt; 单均毛利 $14.25 → 独立站必亏，走亚马逊</td>
+          </tr>
+          <tr>
+            <td class="tight">⑤ 采购</td>
+            <td>—</td>
+            <td>测款 5 件 → 验证通过 200 件</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <span class="sec-num">闭环</span>
+    <h2>模块 0–4 做完后的决策链</h2>
+    <p class="lede">每一步都有确定性数字支撑，不依赖主观判断。</p>
+
+    <div class="chain">
+      <div class="chain-step"><span class="n">01</span><span>有需求的人有多少</span><span class="note">模块 3</span></div>
+      <div class="chain-arrow"></div>
+      <div class="chain-step"><span class="n">02</span><span>物流怎么走、成本多少</span><span class="note">模块 2</span></div>
+      <div class="chain-arrow"></div>
+      <div class="chain-step"><span class="n">03</span><span>定多少价、走哪个平台</span><span class="note">模块 2 / 6</span></div>
+      <div class="chain-arrow"></div>
+      <div class="chain-branch">
+        <div class="chain-step"><span class="n">04a</span><span>跟卖</span></div>
+        <div class="chain-step"><span class="n">04b</span><span>差异化</span></div>
+      </div>
+      <div class="chain-arrow"></div>
+      <div class="chain-step"><span class="n">05</span><span>采购多少件</span><span class="note">模块 7</span></div>
+      <div class="chain-arrow"></div>
+      <div class="chain-step"><span class="n">06</span><span>找供应商</span><span class="note">模块 8 · 半自动</span></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="sec-num">待确认</span>
+    <h2>动手前需要你定的四件事</h2>
+    <p class="lede">这四项直接影响能不能开工，以及做出来的东西准不准。</p>
+
+    <div class="callout">
+      <div class="callout-title">1 · 试算接口规格</div>
+      <p>请提供入参／出参示例。方案设计为可插拔适配器——接口能算的走接口，不能算的用本地费率表兜底。没有规格就只能先用本地表。</p>
+    </div>
+
+    <div class="callout">
+      <div class="callout-title">2 · 物流费率表</div>
+      <p>需要具体报价：香港商业快递、国内商业快递、国内普通小包的首重续重；海运拼箱每 CBM；海外仓的仓储费、操作费、弃置费。<strong>没有真实费率，物流模块算不准。</strong></p>
+    </div>
+
+    <div class="callout">
+      <div class="callout-title">3 · 平台范围</div>
+      <p>只做亚马逊美国站，还是包含 TikTok（英国／东南亚）、eBay（澳洲）？不同平台的数据源与费率差异很大，工作量相差一倍以上。</p>
+    </div>
+
+    <div class="callout">
+      <div class="callout-title">4 · 1688 是否接入</div>
+      <p>建议走「生成询价单 + 人工录入报价」的半自动方案。爬取 1688 有强风控、登录墙、滑块验证，账号易封且结果质量不可控；官方 API 需企业资质审核。半自动路径：程序生成询价单（搜索词 + 硬性规格 + 价格红线 + 寄样验收清单），人工执行后回填报价，程序算比价与利润。</p>
+    </div>
+  </section>
+
+  <section>
+    <span class="sec-num">风险</span>
+    <h2>几个必须提前知道的局限</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>局限</th><th>影响</th><th>缓解</th></tr></thead>
+        <tbody>
+          <tr><td>亚马逊仅展示 8 条评论原文</td><td>无法做细粒度痛点统计</td><td>用全量星级分布 + 维度计数替代</td></tr>
+          <tr><td>父子体共用评论</td><td>无法区分 SKU 级口碑</td><td>标注局限，不做 SKU 级评论分析</td></tr>
+          <tr><td>评论页已取消分页</td><td>无法获取差评原文</td><td>依赖维度计数，或接卖家精灵接口</td></tr>
+          <tr><td><code>pkgDimensions</code> 覆盖率未知</td><td>物流模块可能无法全覆盖</td><td>实施前先抽样验证</td></tr>
+          <tr><td>评论洞察 10 天后失效</td><td>数据需定期重抓</td><td>抓取后立即落盘存档</td></tr>
+          <tr><td>平台费率随政策变动</td><td>计算结果会失真</td><td>费率外置，定期核对</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout critical">
+      <div class="callout-title">价值密度差异</div>
+      <p><strong>模块 2（物流利润）与模块 3（消费人群）价值最高</strong>——输入确定、输出可验证、直接决定「能不能做、怎么做」。模块 4–8 次之，模块 9 仅作参考。别把力气花在给不出结论的地方。</p>
+    </div>
+  </section>
+
+</div>

@@ -1,0 +1,13 @@
+# 家居选品 可选依赖
+#
+# 看板核心（采集、计算、serve）只用 Python 标准库，不需要本文件。
+# 以下功能需要第三方包，用到再装：
+#
+#   python -m venv .venv
+#   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+#   .\.venv\Scripts\python.exe -m playwright install chromium
+#
+# 版本号与项目本地依赖副本（_vendor/，不入库）一致，便于复现。
+
+playwright==1.65.1
+anthropic==2.8.0

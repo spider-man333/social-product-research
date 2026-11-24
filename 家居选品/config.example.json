@@ -1,0 +1,130 @@
+{
+  "request": {
+    "url": "https://www.sellersprite.com/v3/api/market-summary/monthly-list",
+    "method": "POST",
+    "headers": {
+      "Accept": "application/json, text/plain, */*",
+      "Content-Type": "application/json;charset=UTF-8",
+      "Origin": "https://www.sellersprite.com",
+      "Referer": "https://www.sellersprite.com/v3/market-research",
+      "User-Agent": "Mozilla/5.0"
+    },
+    "params": {},
+    "json_body": {
+      "market": "US",
+      "marketId": 1,
+      "page": 1,
+      "size": 60,
+      "symbolFlag": true,
+      "monthName": "bsr_sales_nearly",
+      "selectType": "2",
+      "filterSub": false,
+      "weightUnit": "g",
+      "order": {
+        "field": "total_sales",
+        "desc": true
+      },
+      "sampleCount": 100,
+      "topn": 10,
+      "newReleaseNum": 6,
+      "productTags": [],
+      "nodeIdPaths": ["1055398"],
+      "nodeIdPath": "1055398",
+      "sellerTypes": [],
+      "eligibility": [],
+      "pkgDimensionTypeList": []
+    }
+  },
+  "requires_auth": true,
+  "category_tree": {
+    "request": {
+      "url": "https://www.sellersprite.com/v2/competitor-lookup/nodes",
+      "method": "GET",
+      "headers": {
+        "Accept": "application/json, text/plain, */*",
+        "User-Agent": "Mozilla/5.0"
+      },
+      "params": {
+        "marketId": "1",
+        "table": "bsr_sales_nearly"
+      }
+    },
+    "recursive": {
+      "root_id": "1055398",
+      "node_param": "nodeIdPath",
+      "parent_path": "parent",
+      "items_path": "items",
+      "id_path": "id",
+      "name_path": "nodeLabel",
+      "label_path": "label",
+      "locale_name_path": "nodeLabelLocale",
+      "products_path": "products",
+      "child_count_path": "children",
+      "min_seconds": 0.2,
+      "max_seconds": 0.5,
+      "max_nodes": 10000
+    }
+  },
+  "category_selector": {
+    "param": "nodeIdPaths",
+    "mirror_param": "nodeIdPath",
+    "as_array": true,
+    "location": "json_body",
+    "default_id": "1055398",
+    "categories": [
+      {"id": "1055398", "name": "Home & Kitchen"},
+      {"id": "3760911", "name": "Beauty & Personal Care"},
+      {"id": "172282", "name": "Electronics"},
+      {"id": "3375251", "name": "Sports & Outdoors"},
+      {"id": "228013", "name": "Tools & Home Improvement"}
+    ]
+  },
+  "pagination": {
+    "page_param": "page",
+    "size_param": "size",
+    "start_page": 1,
+    "page_size": 60,
+    "max_pages": 0,
+    "location": "json_body"
+  },
+  "throttle": {
+    "min_seconds": 3,
+    "max_seconds": 5,
+    "max_retries": 3
+  },
+  "response": {
+    "data_path": "data.items",
+    "total_path": "data.total"
+  },
+  "fields": {
+    "market_id": ["nodeIdPath"],
+    "market_path": ["nodeLabelPath"],
+    "market_locale_path": ["nodeLabelPathLocale"],
+    "market_name": ["nodeLabelName", "nodeLabelLocale", "nodeLabelPath"],
+    "monthly_sales": ["totalSales"],
+    "avg_monthly_sales": ["avgSales"],
+    "product_count": ["totalProducts"],
+    "avg_review_count": ["avgReviews"],
+    "avg_price": ["avgPrice", "averagePrice", "price"],
+    "concentration": {"paths": ["top10ProductCrn", "top10_product_crn"], "multiply": 100},
+    "return_rate": ["returnRatio", "avgReturnRatio"],
+    "new_product_count": ["newReleaseProducts", "newProductCount", "new_release_count"],
+    "new_product_ratio": {"paths": ["newReleaseRatio", "newProductRatio", "new_release_ratio"], "auto_percent": true},
+    "gross_margin": {"paths": ["avgProfit"], "multiply": 100}
+  },
+  "metrics": {
+    "monthly_sales": {"label": "月总销量", "direction": "positive"},
+    "avg_monthly_sales": {"label": "月均销量", "direction": "positive"},
+    "product_count": {"label": "商品总数", "direction": "positive"},
+    "avg_review_count": {"label": "平均评分数", "direction": "negative"},
+    "avg_price": {"label": "平均价格", "direction": "neutral", "format": "currency"},
+    "concentration": {"label": "商品集中度", "direction": "negative"},
+    "return_rate": {"label": "退货率", "direction": "negative"},
+    "new_product_count": {"label": "新品数量", "direction": "positive"},
+    "new_product_ratio": {"label": "新品占比", "direction": "positive", "format": "percent"},
+    "gross_margin": {"label": "平均毛利率", "direction": "positive"}
+  },
+  "analysis": {
+    "classification": "percentile_regions"
+  }
+}

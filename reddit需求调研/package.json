@@ -1,0 +1,31 @@
+{
+  "name": "dsh-reddit-research",
+  "version": "0.3.0",
+  "description": "Reddit 深度调研工作台（独立运行）：中转站模型驱动的调研智能体（七步流程：探活定窗→全量拉取→主题表→五分类+评分卡→评论补刀→报告→数字闭环）+ 本地面板（调研库/评分卡/商业信号/报告渲染/海外动态）。Arctic Shift 免认证抓取，分页+断点续传+422 退避。",
+  "license": "MIT",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "dev": "node server.mjs 5188",
+    "agent": "node agent/agent.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "smoke": "node scripts/smoke.mjs",
+    "live": "node scripts/live.mjs",
+    "selftest": "node agent/selftest.mjs"
+  },
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "keywords": [
+    "reddit",
+    "research",
+    "market",
+    "pain-points",
+    "arctic-shift",
+    "agent"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/liangdabiao/dsh-reddit-research.git"
+  }
+}

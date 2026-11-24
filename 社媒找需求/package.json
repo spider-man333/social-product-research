@@ -1,0 +1,17 @@
+{
+  "name": "reddit-url-collector",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reddit 帖子 URL 自动采集：CDP 驱动已登录 Chrome，定时采集并生成可浏览的汇总文档",
+  "main": "src/index.mjs",
+  "scripts": {
+    "serve": "node src/index.mjs serve",
+    "once": "node src/index.mjs once",
+    "scheduler": "node src/index.mjs scheduler",
+    "check": "node src/index.mjs check"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
